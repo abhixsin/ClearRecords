@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAMAAN — Official Indian Doctors &amp; Senior Advocates Registry</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        const stored = localStorage.getItem('pramaan_theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="data/directory-bundle.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F4F1EA;
+      --bg-surface: #FCFBF7;
+      --bg-elevated: #ECE7DC;
+      --border-hair: #DDD6C7;
+      --ink-primary: #161513;
+      --ink-secondary: #5C584F;
+      --accent-doc: #0E5A4A;
+      --accent-law: #9E3F20;
+    }
+    html.dark {
+      --bg-page: #0D0E10;
+      --bg-surface: #141619;
+      --bg-elevated: #1B1E23;
+      --border-hair: #272B32;
+      --ink-primary: #F2EFE9;
+      --ink-secondary: #98938A;
+      --accent-doc: #47B89A;
+      --accent-law: #E09153;
+      color-scheme: dark;
+    }
+    html { color-scheme: light; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+    }
+    .surface-card {
+      background-color: var(--bg-surface);
+      border-color: var(--border-hair);
+    }
+    .surface-muted {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-hair);
+    }
+    .hair-border {
+      border-color: var(--border-hair);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+    .row-active {
+      background-color: rgba(14, 90, 74, 0.07);
+      border-left: 3px solid var(--accent-doc);
+    }
+    html.dark .row-active {
+      background-color: rgba(71, 184, 154, 0.09);
+    }
+    .row-active-law {
+      background-color: rgba(158, 63, 32, 0.07);
+      border-left: 3px solid var(--accent-law);
+    }
+    html.dark .row-active-law {
+      background-color: rgba(224, 145, 83, 0.1);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-sync { animation: spin-slow 1s linear infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased transition-colors duration-200 selection:bg-[#0E5A4A]/20 dark:selection:bg-[#47B89A]/25">
+
+  <!-- Editorial Masthead -->
+  <header class="sticky top-0 z-30 border-b hair-border backdrop-blur-md bg-[#F4F1EA]/90 dark:bg-[#0D0E10]/90">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand + Primary Navigation -->
+      <div class="flex items-center gap-4 lg:gap-8 min-w-0">
+        <a href="#" class="flex items-center gap-2.5 shrink-0 group" onclick="return false;">
+          <span class="w-8 h-8 rounded bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] font-serif text-xl font-semibold flex items-center justify-center tracking-tight">P</span>
+          <div class="leading-none">
+            <span class="font-serif text-xl font-semibold tracking-tight block">Pramaan</span>
+            <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-[#5C584F] dark:text-[#98938A] hidden xl:block">Civic Registry • India</span>
+          </div>
+        </a>
+
+        <!-- Underlined Editorial Tabs -->
+        <nav aria-label="Directory sections" class="flex items-center gap-4 sm:gap-6 h-16 shrink-0">
+          <button id="tab-doctors" type="button" class="h-full inline-flex items-center gap-2 text-xs sm:text-sm font-semibold border-b-2 border-[#0E5A4A] dark:border-[#47B89A] text-[#0E5A4A] dark:text-[#47B89A] transition-colors">
+            <span>Doctors</span>
+            <span id="nav-doctors-count" class="font-mono text-[11px] opacity-80 tabular">0</span>
+          </button>
+          <button id="tab-lawyers" type="button" class="h-full inline-flex items-center gap-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-[#5C584F] dark:text-[#98938A] hover:text-[#161513] dark:hover:text-[#F2EFE9] transition-colors">
+            <span>Advocates</span>
+            <span id="nav-lawyers-count" class="font-mono text-[11px] opacity-80 tabular">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="open-sync-btn" type="button" title="Live Auto-Sync & Feed Settings" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded text-xs font-medium border hair-border surface-card hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] transition-colors">
+          <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0"></span>
+          <span id="sync-status-label" class="hidden md:inline font-mono text-[11px]">Sync</span>
+          <svg id="sync-header-icon" class="w-3.5 h-3.5 text-[#5C584F] dark:text-[#98938A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+        </button>
+
+        <button id="open-gov-hub-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded text-xs font-semibold bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] hover:opacity-90 transition-opacity">
+          <span class="hidden lg:inline">Gov Fetch &amp; Redirect</span>
+          <span class="lg:hidden">Gov Redirect</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+
+        <button id="open-import-btn" type="button" title="Import JSON" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border hair-border surface-card hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] transition-colors">
+          Import
+        </button>
+
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle theme" title="Switch Light / Dark Mode" class="w-8 h-8 rounded border hair-border surface-card hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] flex items-center justify-center transition-colors">
+          <svg class="hidden dark:block w-4 h-4 text-[#E09153]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+          <svg class="block dark:hidden w-4 h-4 text-[#161513]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Editorial Workspace -->
+  <main class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Editorial Title + Hairline Telemetry Strip -->
+    <section class="border-b hair-border pb-6 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#5C584F] dark:text-[#98938A] mb-2">
+            <span id="subbar-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+            <span id="subbar-sync-text">Initializing public records...</span>
+          </div>
+          <h1 id="hero-heading" class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-tight leading-[1.08]">
+            Verified Indian Doctors &amp; Surgical Records
+          </h1>
+          <p id="hero-subtitle" class="text-sm text-[#5C584F] dark:text-[#98938A] mt-2 max-w-2xl">
+            Publicly documented physicians, surgeons, and hospital milestones across India — linked directly to official registries and live lookup gateways.
+          </p>
+        </div>
+
+        <!-- Editorial Hairline KPI Ledger (replaces generic 4-card SaaS strip) -->
+        <div id="kpi-ledger" class="grid grid-cols-2 sm:grid-cols-4 border hair-border surface-card rounded divide-y sm:divide-y-0 sm:divide-x divide-[#DDD6C7] dark:divide-[#272B32] shrink-0">
+          <div class="px-4 py-3">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]" id="kpi-1-label">Records</div>
+            <div id="kpi-1-val" class="font-serif text-2xl font-semibold tabular mt-0.5">0</div>
+          </div>
+          <div class="px-4 py-3">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]" id="kpi-2-label">Procedures</div>
+            <div id="kpi-2-val" class="font-serif text-2xl font-semibold tabular text-[#0E5A4A] dark:text-[#47B89A] mt-0.5">0</div>
+          </div>
+          <div class="px-4 py-3">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]" id="kpi-3-label">Specialties</div>
+            <div id="kpi-3-val" class="font-serif text-2xl font-semibold tabular mt-0.5">0</div>
+          </div>
+          <div class="px-4 py-3">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]" id="kpi-4-label">Cities</div>
+            <div id="kpi-4-val" class="font-serif text-2xl font-semibold tabular mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Command Filter & City Ribbon -->
+    <section class="space-y-3 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+        <!-- Search Input with '/' shortcut hint -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-[#5C584F] dark:text-[#98938A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input id="global-search" type="text" placeholder="Search name, hospital, court, specialty, or city..." class="w-full pl-10 pr-10 py-2.5 rounded border hair-border surface-card text-sm placeholder-[#5C584F]/60 dark:placeholder-[#98938A]/60 focus:outline-none focus:ring-1 focus:ring-[#0E5A4A] dark:focus:ring-[#47B89A]" />
+          <kbd class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono rounded border hair-border text-[#5C584F] dark:text-[#98938A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+        </div>
+
+        <!-- Secondary Category Dropdown (Specialty or Court) -->
+        <div class="md:col-span-3">
+          <select id="primary-filter" aria-label="Filter by specialty or court" class="w-full px-3 py-2.5 rounded border hair-border surface-card text-sm focus:outline-none focus:ring-1 focus:ring-[#0E5A4A] dark:focus:ring-[#47B89A]">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+
+        <!-- City Filter -->
+        <div class="md:col-span-2">
+          <select id="city-filter" aria-label="Filter by city" class="w-full px-3 py-2.5 rounded border hair-border surface-card text-sm focus:outline-none focus:ring-1 focus:ring-[#0E5A4A] dark:focus:ring-[#47B89A]">
+            <option value="All">All Cities</option>
+          </select>
+        </div>
+
+        <!-- Sort + View Controls -->
+        <div class="md:col-span-2 flex items-center gap-2">
+          <select id="sort-select" aria-label="Sort records" class="flex-1 min-w-0 px-3 py-2.5 rounded border hair-border surface-card text-sm focus:outline-none focus:ring-1 focus:ring-[#0E5A4A] dark:focus:ring-[#47B89A]">
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick City Chips + View Switcher -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+        <div id="quick-city-ribbon" class="flex items-center flex-wrap gap-1.5 min-w-0"></div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex rounded border hair-border surface-card p-0.5 text-xs">
+            <button id="view-mode-list" type="button" class="px-2.5 py-1 rounded-sm font-medium bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10]">Dossier</button>
+            <button id="view-mode-table" type="button" class="px-2.5 py-1 rounded-sm font-medium text-[#5C584F] dark:text-[#98938A]">Table</button>
+          </div>
+          <button id="toggle-chart-btn" type="button" class="px-2.5 py-1.5 rounded border hair-border surface-card text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] transition-colors">
+            <span id="toggle-chart-label">Volume Chart</span>
+          </button>
+          <button id="quick-sync-btn" type="button" title="Sync data feeds now" class="px-2.5 py-1.5 rounded border hair-border surface-card text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] transition-colors inline-flex items-center gap-1">
+            <svg id="quick-sync-icon" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Practice Area sub-filter (visible on Advocates tab) -->
+      <div id="lawyer-area-row" class="hidden flex items-center gap-2 flex-wrap pt-1">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">Practice Area:</span>
+        <select id="lawyer-area-filter" aria-label="Filter by practice area" class="px-2.5 py-1 rounded border hair-border surface-card text-xs">
+          <option value="All">All Practice Areas</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Optional Surgical Volume Chart -->
+    <section id="chart-panel" class="hidden mb-6 border hair-border surface-card rounded p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="font-serif text-lg font-medium">Reported Surgical Volume Comparison (Top 15 With Published Counts)</h3>
+          <p class="text-xs text-[#5C584F] dark:text-[#98938A]">Minimum publicly documented primary procedures per surgeon</p>
+        </div>
+      </div>
+      <div class="relative h-72 w-full">
+        <canvas id="surgeries-chart" class="w-full h-full"></canvas>
+      </div>
+    </section>
+
+    <!-- MASTER-DETAIL SPLIT WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left/Main Index Pane (7 cols on desktop) -->
+      <div class="lg:col-span-7 space-y-4">
+        <div id="records-container" class="border hair-border surface-card rounded overflow-hidden divide-y divide-[#DDD6C7] dark:divide-[#272B32]"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden border hair-border surface-card rounded p-10 text-center">
+          <h3 class="font-serif text-xl font-medium">No matching records found</h3>
+          <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-1">Clear filters or query live official registries for this city.</p>
+          <div class="mt-4 flex flex-wrap justify-center gap-2">
+            <button id="reset-filters-btn" type="button" class="px-4 py-2 rounded bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] text-xs font-semibold">Reset Filters</button>
+            <button id="empty-gov-btn" type="button" class="px-4 py-2 rounded border hair-border text-xs font-semibold hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23]">Fetch Live from Official Registries ↗</button>
+          </div>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div id="pagination-bar" class="hidden flex flex-wrap items-center justify-between gap-3 border hair-border surface-card rounded px-4 py-3">
+          <p id="page-info" class="text-xs font-mono text-[#5C584F] dark:text-[#98938A] tabular"></p>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="page-size-select" aria-label="Records per page" class="px-2 py-1 rounded border hair-border surface-card text-xs font-mono">
+              <option value="15">15 / pg</option>
+              <option value="30">30 / pg</option>
+              <option value="60">60 / pg</option>
+            </select>
+            <button id="first-page-btn" type="button" class="px-2 py-1 rounded border hair-border text-xs font-mono hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] disabled:opacity-35">«</button>
+            <button id="prev-page-btn" type="button" class="px-2.5 py-1 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] disabled:opacity-35">Prev</button>
+            <button id="next-page-btn" type="button" class="px-2.5 py-1 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] disabled:opacity-35">Next</button>
+            <button id="last-page-btn" type="button" class="px-2 py-1 rounded border hair-border text-xs font-mono hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23] disabled:opacity-35">»</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sticky Official Dossier Inspector (5 cols on desktop) -->
+      <aside class="hidden lg:block lg:col-span-5 sticky top-20">
+        <div id="inspector-pane" class="border hair-border surface-card rounded p-6">
+          <p class="text-xs font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">Select a record from the index to inspect verification details &amp; redirect.</p>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Sticky Comparison Bar (Doctors) -->
+  <div id="compare-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-2xl bg-[#161513] dark:bg-[#1B1E23] border border-[#272B32] text-[#F4F1EA] rounded shadow-xl px-4 py-3 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <span id="compare-count-badge" class="px-2 py-0.5 rounded bg-[#0E5A4A] text-white text-xs font-mono font-semibold shrink-0">0</span>
+      <p id="compare-names" class="text-xs sm:text-sm truncate opacity-90">Select up to 3 doctors to compare</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="clear-compare-btn" type="button" class="px-2.5 py-1 rounded text-xs opacity-75 hover:opacity-100">Clear</button>
+      <button id="open-compare-btn" type="button" class="px-3.5 py-1.5 rounded text-xs font-semibold bg-[#47B89A] text-[#0D0E10] hover:opacity-90">Compare</button>
+    </div>
+  </div>
+
+  <!-- Mobile / Quick Profile Detail Drawer Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="surface-card border hair-border rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button id="close-detail-modal" type="button" aria-label="Close profile" class="absolute top-4 right-4 w-8 h-8 rounded border hair-border surface-muted flex items-center justify-center text-xs font-mono">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+    <div class="surface-card border hair-border rounded max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <div class="flex items-center justify-between mb-4 border-b hair-border pb-3">
+        <h3 id="compare-modal-title" class="font-serif text-xl font-medium">Side-by-Side Comparison</h3>
+        <button id="close-compare-modal" type="button" aria-label="Close comparison" class="w-8 h-8 rounded border hair-border surface-muted flex items-center justify-center text-xs font-mono">✕</button>
+      </div>
+      <div id="compare-table-wrap" class="overflow-x-auto"></div>
+    </div>
+  </div>
+
+  <!-- Official Gov Fetch & Redirect Framework Modal -->
+  <div id="gov-hub-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="gov-hub-title">
+    <div class="surface-card border hair-border rounded max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <div class="flex items-start justify-between mb-4 pr-10 border-b hair-border pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-[#0E5A4A] dark:text-[#47B89A]">Verification &amp; Ingestion Framework</span>
+          <h3 id="gov-hub-title" class="font-serif text-2xl font-medium">Official Source Fetch &amp; Redirect</h3>
+        </div>
+        <button id="close-gov-hub-modal" type="button" aria-label="Close official hub" class="w-8 h-8 rounded border hair-border surface-muted flex items-center justify-center text-xs font-mono">✕</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-5">
+        <button id="gov-tab-redirects" type="button" class="px-3.5 py-1.5 rounded text-xs font-semibold bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10]">Official Portals (Redirect)</button>
+        <button id="gov-tab-wikidata" type="button" class="px-3.5 py-1.5 rounded text-xs font-semibold border hair-border surface-muted">Live City Fetch (Wikidata)</button>
+        <button id="gov-tab-datagov" type="button" class="px-3.5 py-1.5 rounded text-xs font-semibold border hair-border surface-muted">api.data.gov.in Connector</button>
+      </div>
+
+      <!-- Panel 1: Official Portals Redirect Gateway -->
+      <div id="gov-panel-redirects" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 rounded border hair-border surface-muted">
+          <label for="gov-redirect-query" class="text-xs font-mono uppercase tracking-wider shrink-0">Filter Context:</label>
+          <input id="gov-redirect-query" type="text" placeholder="e.g. Jaipur, Mumbai, AIIMS..." class="flex-1 px-3 py-1.5 rounded border hair-border surface-card text-xs focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="gov-portals-grid"></div>
+      </div>
+
+      <!-- Panel 2: Live Wikidata City Fetcher -->
+      <div id="gov-panel-wikidata" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-4">
+            <label for="live-wd-type" class="block text-[11px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A] mb-1">Profession</label>
+            <select id="live-wd-type" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs">
+              <option value="doctors">Doctors &amp; Surgeons</option>
+              <option value="lawyers">Lawyers &amp; Jurists</option>
+            </select>
+          </div>
+          <div class="sm:col-span-5">
+            <label for="live-wd-city" class="block text-[11px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A] mb-1">Indian City</label>
+            <input id="live-wd-city" type="text" placeholder="e.g. Jaipur, Kochi, Lucknow..." class="w-full px-3 py-2 rounded border hair-border surface-card text-xs" />
+          </div>
+          <div class="sm:col-span-3 flex items-end">
+            <button id="run-wd-fetch-btn" type="button" class="w-full px-3 py-2 rounded bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] text-xs font-semibold">Fetch Live</button>
+          </div>
+        </div>
+        <div id="wd-fetch-status" class="text-xs font-mono text-[#5C584F] dark:text-[#98938A]"></div>
+        <div id="wd-fetch-preview" class="max-h-60 overflow-y-auto space-y-2"></div>
+        <div class="flex justify-end">
+          <button id="merge-wd-results-btn" type="button" class="hidden px-4 py-2 rounded bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] text-xs font-semibold">Merge Fetched Records</button>
+        </div>
+      </div>
+
+      <!-- Panel 3: data.gov.in Connector -->
+      <div id="gov-panel-datagov" class="hidden space-y-3">
+        <p class="text-xs text-[#5C584F] dark:text-[#98938A]">
+          Fetch datasets directly from <a href="https://www.data.gov.in/" target="_blank" rel="noopener noreferrer" class="underline font-medium">data.gov.in</a> using any Resource ID and OGD API key.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ogd-resource-id" class="block text-[11px] font-mono uppercase tracking-wider mb-1">OGD Resource ID</label>
+            <input id="ogd-resource-id" type="text" placeholder="e.g. 9ef84268-d588-465a-a308-a864a43d0070" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono" />
+          </div>
+          <div>
+            <label for="ogd-api-key" class="block text-[11px] font-mono uppercase tracking-wider mb-1">data.gov.in API Key</label>
+            <input id="ogd-api-key" type="password" placeholder="Your OGD API key" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono" />
+          </div>
+          <div>
+            <label for="ogd-target" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Target Directory</label>
+            <select id="ogd-target" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs">
+              <option value="doctors">Doctors / Hospitals</option>
+              <option value="lawyers">Lawyers / Legal</option>
+            </select>
+          </div>
+          <div>
+            <label for="ogd-limit" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Max Rows</label>
+            <input id="ogd-limit" type="number" value="100" min="1" max="500" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span id="ogd-fetch-status" class="text-xs font-mono text-[#5C584F] dark:text-[#98938A]"></span>
+          <button id="run-ogd-fetch-btn" type="button" class="px-4 py-2 rounded bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] text-xs font-semibold">Fetch &amp; Merge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="surface-card border hair-border rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <div class="flex items-center justify-between mb-3 border-b hair-border pb-3">
+        <h3 id="import-modal-title" class="font-serif text-xl font-medium">Import Verified Records (JSON)</h3>
+        <button id="close-import-modal" type="button" aria-label="Close import modal" class="w-8 h-8 rounded border hair-border surface-muted flex items-center justify-center text-xs font-mono">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="import-type" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Target</label>
+            <select id="import-type" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs">
+              <option value="doctors">Doctors</option>
+              <option value="lawyers">Advocates</option>
+            </select>
+          </div>
+          <div>
+            <label for="import-file" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Upload .json File</label>
+            <input id="import-file" type="file" accept=".json,application/json" class="w-full text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="import-json" class="block text-[11px] font-mono uppercase tracking-wider mb-1">JSON Array</label>
+          <textarea id="import-json" rows="6" placeholder='[{"name":"Dr. Example","specialty":"Cardiothoracic Surgery","hospital":"AIIMS","city":"New Delhi","sourceUrl":"https://aiims.edu"}]' class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button id="load-sample-json-btn" type="button" class="text-xs font-medium underline">Fill Sample</button>
+          <button id="apply-import-btn" type="button" class="px-4 py-2 rounded bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] text-xs font-semibold">Import &amp; Persist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Sync Settings Modal -->
+  <div id="sync-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="surface-card border hair-border rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+      <div class="flex items-center justify-between mb-3 border-b hair-border pb-3">
+        <div>
+          <h3 id="sync-modal-title" class="font-serif text-xl font-medium">Auto-Sync &amp; Data Feeds</h3>
+          <p class="text-xs text-[#5C584F] dark:text-[#98938A]">Automatic background updates &amp; custom JSON feed URLs</p>
+        </div>
+        <button id="close-sync-modal" type="button" aria-label="Close sync modal" class="w-8 h-8 rounded border hair-border surface-muted flex items-center justify-center text-xs font-mono">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded border hair-border surface-muted mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold flex items-center gap-1.5">
+            <span id="modal-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="modal-sync-summary">Ready</span>
+          </p>
+          <p id="modal-sync-meta" class="text-[11px] font-mono text-[#5C584F] dark:text-[#98938A] mt-0.5"></p>
+        </div>
+        <button id="modal-sync-now-btn" type="button" class="px-3.5 py-2 rounded bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] text-xs font-semibold shrink-0">Sync Now</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="sync-interval-select" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Auto-Refresh Interval</label>
+          <select id="sync-interval-select" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs">
+            <option value="0">Manual Only (Off)</option>
+            <option value="60000">Every 1 minute</option>
+            <option value="300000">Every 5 minutes (Recommended)</option>
+            <option value="900000">Every 15 minutes</option>
+            <option value="1800000">Every 30 minutes</option>
+          </select>
+        </div>
+        <div>
+          <label for="doctors-feed-url" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Doctors JSON Feed URL</label>
+          <input id="doctors-feed-url" type="url" placeholder="./data/doctors.json" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono" />
+        </div>
+        <div>
+          <label for="lawyers-feed-url" class="block text-[11px] font-mono uppercase tracking-wider mb-1">Lawyers JSON Feed URL</label>
+          <input id="lawyers-feed-url" type="url" placeholder="./data/lawyers.json" class="w-full px-3 py-2 rounded border hair-border surface-card text-xs font-mono" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="export-doctors-btn" type="button" class="px-2.5 py-1.5 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23]">Export Doctors</button>
+            <button id="export-lawyers-btn" type="button" class="px-2.5 py-1.5 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23]">Export Advocates</button>
+            <button id="reset-cache-btn" type="button" class="px-2.5 py-1.5 rounded border border-rose-300 dark:border-rose-900 text-xs font-medium text-rose-700 dark:text-rose-400">Reset Cache</button>
+          </div>
+          <button id="save-sync-config-btn" type="button" class="px-4 py-2 rounded bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] text-xs font-semibold">Save &amp; Sync</button>
+        </div>
+
+        <div class="pt-3 border-t hair-border">
+          <h4 class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A] mb-2">Recent Sync Activity</h4>
+          <ul id="sync-log-list" class="space-y-1 text-xs font-mono text-[#5C584F] dark:text-[#98938A] max-h-28 overflow-y-auto"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10] text-xs font-mono px-4 py-2.5 rounded shadow-lg flex items-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-[#47B89A] dark:bg-[#0E5A4A]"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t hair-border mt-12">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#5C584F] dark:text-[#98938A]">
+      <p>Verified against official court designations (Supreme Court of India &amp; High Courts), hospital milestones, and public medical/legal registries.</p>
+      <p class="font-mono uppercase tracking-wider">Pramaan Registry • India</p>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEYS = {
+      THEME: 'pramaan_theme',
+      DOCTORS_CACHE: 'pramaan_doctors_v3',
+      LAWYERS_CACHE: 'pramaan_lawyers_v3',
+      SYNC_CONFIG: 'pramaan_sync_config_v3'
+    };
+
+    const FALLBACK_DOCTORS = [
+      { id: 'pradeep-chowbey', name: 'Dr. Pradeep Chowbey', initials: 'PC', specialty: 'GI & Laparoscopic', hospital: 'Max Super Speciality Hospital, Saket', city: 'New Delhi', surgeriesCount: 98300, surgeriesDisplay: '98,300+', metricLabel: 'Laparoscopic & bariatric surgeries', secondaryStat: 'Trained 20,000+ surgeons; Guinness World Record holder', experienceYears: 45, experienceDisplay: '45+ years', honours: 'Padma Shri (2002)', highlights: 'Group Chairman at Max Institute of Laparoscopic, Robotic, Bariatric & GI Surgery.', sourceLabel: 'Max Healthcare Official Profile', sourceUrl: 'https://www.maxhealthcare.in/doctor/dr-pradeep-chowbey', portalUrl: 'https://www.nmc.org.in/information-desk/indian-medical-register/', sourceType: 'Hospital Milestone' }
+    ];
+
+    const FALLBACK_LAWYERS = [
+      { id: 'harish-salve', name: 'Harish Salve', initials: 'HS', court: 'Supreme Court of India', city: 'New Delhi', practiceArea: 'Constitutional & Arbitration', designation: 'Senior Advocate', highlights: 'Former Solicitor General of India (1999–2002).', sourceLabel: 'Public Legal Profile', sourceUrl: 'https://www.sci.gov.in/senior-advocates-designation/', portalUrl: 'https://www.sci.gov.in/senior-advocates-designation/', sourceType: 'Official Court Record' }
+    ];
+
+    const OFFICIAL_PORTALS = [
+      { category: 'Medical', title: 'NMC Indian Medical Register (IMR)', desc: 'Verify registered medical practitioners across State Medical Councils.', buildUrl: () => 'https://www.nmc.org.in/information-desk/indian-medical-register/', badge: 'Gov Registry' },
+      { category: 'Medical', title: 'ABDM Healthcare Professionals (HPR)', desc: 'National digital registry of verified doctors & healthcare professionals.', buildUrl: () => 'https://hprid.abdm.gov.in/', badge: 'ABDM / Gov' },
+      { category: 'Medical', title: 'ABDM Health Facility Registry (HFR)', desc: 'Official repository of public & private hospitals across India.', buildUrl: () => 'https://facility.abdm.gov.in/', badge: 'ABDM / Gov' },
+      { category: 'Medical', title: 'Open Gov Data India (data.gov.in)', desc: 'Search official Ministry of Health hospital & facility datasets.', buildUrl: (q) => q ? `https://www.data.gov.in/search?title=${encodeURIComponent(q)}` : 'https://www.data.gov.in/keywords/Hospital', badge: 'OGD India' },
+      { category: 'Legal', title: 'Supreme Court Senior Advocates', desc: 'Official cumulative list & notifications of Senior Advocates.', buildUrl: () => 'https://www.sci.gov.in/senior-advocates-designation/', badge: 'Supreme Court' },
+      { category: 'Legal', title: 'eCourts India Services', desc: 'Look up High Court & District Court cases, advocates, and orders.', buildUrl: () => 'https://services.ecourts.gov.in/ecourtindia_v6/', badge: 'eCourts' },
+      { category: 'Legal', title: 'Bar Council of India (BCI)', desc: 'Official national statutory regulator for advocates & State Bar Councils.', buildUrl: () => 'https://www.barcouncilofindia.org/', badge: 'Statutory Body' },
+      { category: 'Legal', title: 'Indian Kanoon Case Search', desc: 'Search publicly archived High Court & Supreme Court judgments.', buildUrl: (q) => q ? `https://indiankanoon.org/search/?formInput=${encodeURIComponent(q)}` : 'https://indiankanoon.org/', badge: 'Case Archive' }
+    ];
+
+    let DOCTORS = [];
+    let LAWYERS = [];
+    let pendingWikidataRecords = [];
+    let chartInstance = null;
+    let syncTimerId = null;
+
+    const state = {
+      activeTab: 'doctors', // 'doctors' | 'lawyers'
+      viewMode: 'dossier', // 'dossier' | 'table'
+      query: '',
+      primaryFilter: 'All', // specialty or court
+      cityFilter: 'All',
+      areaFilter: 'All', // lawyers practice area
+      sortBy: 'surgeries_desc',
+      page: 1,
+      pageSize: 15,
+      showChart: false,
+      selectedId: null,
+      compareIds: []
+    };
+
+    const syncState = {
+      intervalMs: 300000,
+      doctorsFeedUrl: '',
+      lawyersFeedUrl: '',
+      lastSyncAt: null,
+      status: 'idle',
+      sourceMode: 'Local Bundle',
+      meta: null,
+      logs: []
+    };
+
+    // DOM
+    const el = id => document.getElementById(id);
+    const tabDoctors = el('tab-doctors');
+    const tabLawyers = el('tab-lawyers');
+    const navDoctorsCount = el('nav-doctors-count');
+    const navLawyersCount = el('nav-lawyers-count');
+    const heroHeading = el('hero-heading');
+    const heroSubtitle = el('hero-subtitle');
+    const kpi1Label = el('kpi-1-label'), kpi1Val = el('kpi-1-val');
+    const kpi2Label = el('kpi-2-label'), kpi2Val = el('kpi-2-val');
+    const kpi3Label = el('kpi-3-label'), kpi3Val = el('kpi-3-val');
+    const kpi4Label = el('kpi-4-label'), kpi4Val = el('kpi-4-val');
+
+    const globalSearch = el('global-search');
+    const primaryFilterSel = el('primary-filter');
+    const cityFilterSel = el('city-filter');
+    const sortSelect = el('sort-select');
+    const quickCityRibbon = el('quick-city-ribbon');
+    const lawyerAreaRow = el('lawyer-area-row');
+    const lawyerAreaFilter = el('lawyer-area-filter');
+    const viewModeListBtn = el('view-mode-list');
+    const viewModeTableBtn = el('view-mode-table');
+    const toggleChartBtn = el('toggle-chart-btn');
+    const toggleChartLabel = el('toggle-chart-label');
+    const chartPanel = el('chart-panel');
+
+    const recordsContainer = el('records-container');
+    const inspectorPane = el('inspector-pane');
+    const emptyState = el('empty-state');
+    const resetFiltersBtn = el('reset-filters-btn');
+    const emptyGovBtn = el('empty-gov-btn');
+    const paginationBar = el('pagination-bar');
+    const pageInfo = el('page-info');
+    const pageSizeSelect = el('page-size-select');
+    const firstPageBtn = el('first-page-btn');
+    const prevPageBtn = el('prev-page-btn');
+    const nextPageBtn = el('next-page-btn');
+    const lastPageBtn = el('last-page-btn');
+
+    const compareBar = el('compare-bar');
+    const compareCountBadge = el('compare-count-badge');
+    const compareNames = el('compare-names');
+    const clearCompareBtn = el('clear-compare-btn');
+    const openCompareBtn = el('open-compare-btn');
+
+    const detailModal = el('detail-modal');
+    const closeDetailModal = el('close-detail-modal');
+    const modalBody = el('modal-body');
+
+    const compareModal = el('compare-modal');
+    const closeCompareModal = el('close-compare-modal');
+    const compareTableWrap = el('compare-table-wrap');
+
+    const govHubModal = el('gov-hub-modal');
+    const openGovHubBtn = el('open-gov-hub-btn');
+    const closeGovHubModal = el('close-gov-hub-modal');
+    const govTabRedirects = el('gov-tab-redirects');
+    const govTabWikidata = el('gov-tab-wikidata');
+    const govTabDatagov = el('gov-tab-datagov');
+    const govPanelRedirects = el('gov-panel-redirects');
+    const govPanelWikidata = el('gov-panel-wikidata');
+    const govPanelDatagov = el('gov-panel-datagov');
+    const govRedirectQuery = el('gov-redirect-query');
+    const govPortalsGrid = el('gov-portals-grid');
+
+    const liveWdType = el('live-wd-type');
+    const liveWdCity = el('live-wd-city');
+    const runWdFetchBtn = el('run-wd-fetch-btn');
+    const wdFetchStatus = el('wd-fetch-status');
+    const wdFetchPreview = el('wd-fetch-preview');
+    const mergeWdResultsBtn = el('merge-wd-results-btn');
+
+    const ogdResourceId = el('ogd-resource-id');
+    const ogdApiKey = el('ogd-api-key');
+    const ogdTarget = el('ogd-target');
+    const ogdLimit = el('ogd-limit');
+    const ogdFetchStatus = el('ogd-fetch-status');
+    const runOgdFetchBtn = el('run-ogd-fetch-btn');
+
+    const importModal = el('import-modal');
+    const openImportBtn = el('open-import-btn');
+    const closeImportModal = el('close-import-modal');
+    const importType = el('import-type');
+    const importFile = el('import-file');
+    const importJson = el('import-json');
+    const loadSampleJsonBtn = el('load-sample-json-btn');
+    const applyImportBtn = el('apply-import-btn');
+
+    const syncModal = el('sync-modal');
+    const openSyncBtn = el('open-sync-btn');
+    const closeSyncModal = el('close-sync-modal');
+    const syncStatusDot = el('sync-status-dot');
+    const syncStatusLabel = el('sync-status-label');
+    const syncHeaderIcon = el('sync-header-icon');
+    const subbarDot = el('subbar-dot');
+    const subbarSyncText = el('subbar-sync-text');
+    const quickSyncBtn = el('quick-sync-btn');
+    const quickSyncIcon = el('quick-sync-icon');
+    const modalSyncDot = el('modal-sync-dot');
+    const modalSyncSummary = el('modal-sync-summary');
+    const modalSyncMeta = el('modal-sync-meta');
+    const modalSyncNowBtn = el('modal-sync-now-btn');
+    const syncIntervalSelect = el('sync-interval-select');
+    const doctorsFeedUrlInput = el('doctors-feed-url');
+    const lawyersFeedUrlInput = el('lawyers-feed-url');
+    const exportDoctorsBtn = el('export-doctors-btn');
+    const exportLawyersBtn = el('export-lawyers-btn');
+    const resetCacheBtn = el('reset-cache-btn');
+    const saveSyncConfigBtn = el('save-sync-config-btn');
+    const syncLogList = el('sync-log-list');
+
+    const toastEl = el('toast');
+    const toastMsg = el('toast-msg');
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      if (!url || typeof url !== 'string') return '#';
+      try {
+        const parsed = new URL(url, window.location.href);
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '#';
+      } catch { return '#'; }
+    }
+
+    function makeInitials(name = 'PR') {
+      return String(name).replace(/^(Prof\.|Dr\.|Adv\.|\(Dr\.\))\s+/gi, '')
+        .split(/\s+/).filter(Boolean).slice(-2).map(w => w[0].toUpperCase()).join('') || 'PR';
+    }
+
+    function normalizeNameKey(name = '') {
+      return String(name).toLowerCase()
+        .replace(/^(prof\.|dr\.|adv\.|mr\.|mrs\.|ms\.|shri|smt\.|\(dr\.\))\s+/gi, '')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function formatRelativeTime(isoOrMs) {
+      if (!isoOrMs) return 'Never';
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoOrMs).getTime()) / 1000));
+      if (diffSec < 10) return 'just now';
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(isoOrMs).toLocaleDateString('en-IN');
+    }
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3000);
+    }
+
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function applyTheme(dark, persist = true) {
+      document.documentElement.classList.toggle('dark', dark);
+      if (persist) { try { localStorage.setItem(STORAGE_KEYS.THEME, dark ? 'dark' : 'light'); } catch {} }
+      if (state.showChart) renderChart(getFilteredRecords());
+    }
+
+    el('theme-toggle-btn').addEventListener('click', () => {
+      const next = !isDarkMode();
+      applyTheme(next, true);
+      showToast(next ? 'Obsidian dark mode' : 'Archival light mode');
+    });
+
+    function normalizeDoctor(item, idx = 0) {
+      const name = String(item.name || 'Unnamed Doctor').trim();
+      const count = Number(item.surgeriesCount) || 0;
+      const exp = Number(item.experienceYears) || 0;
+      return {
+        id: item.id || (name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || `doc-${idx}`),
+        name,
+        initials: item.initials || makeInitials(name),
+        specialty: item.specialty || 'Medicine & Public Health',
+        hospital: item.hospital || 'Public Medical Record (India)',
+        city: item.city || 'India',
+        surgeriesCount: count,
+        surgeriesDisplay: item.surgeriesDisplay || (count > 0 ? count.toLocaleString('en-IN') + '+' : 'Verified'),
+        metricLabel: item.metricLabel || (count > 0 ? 'Surgeries' : 'Registry Status'),
+        secondaryStat: item.secondaryStat || null,
+        experienceYears: exp,
+        experienceDisplay: item.experienceDisplay || (exp > 0 ? `${exp}+ yrs` : 'Verified'),
+        honours: item.honours || 'Verified Record',
+        highlights: item.highlights || '',
+        sourceLabel: item.sourceLabel || 'Public Source',
+        sourceUrl: item.sourceUrl || 'https://www.nmc.org.in/information-desk/indian-medical-register/',
+        portalUrl: item.portalUrl || 'https://www.nmc.org.in/information-desk/indian-medical-register/',
+        sourceType: item.sourceType || 'Public Registry',
+        lastVerified: item.lastVerified || null
+      };
+    }
+
+    function normalizeLawyer(item, idx = 0) {
+      const name = String(item.name || 'Unnamed Advocate').trim();
+      return {
+        id: item.id || (name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || `law-${idx}`),
+        name,
+        initials: item.initials || makeInitials(name),
+        court: item.court || 'Indian Courts & Bar',
+        city: item.city || 'India',
+        practiceArea: item.practiceArea || 'Constitutional & Civil',
+        designation: item.designation || 'Senior Advocate',
+        highlights: item.highlights || '',
+        sourceLabel: item.sourceLabel || 'Public Source',
+        sourceUrl: item.sourceUrl || 'https://www.sci.gov.in/senior-advocates-designation/',
+        portalUrl: item.portalUrl || 'https://www.sci.gov.in/senior-advocates-designation/',
+        sourceType: item.sourceType || 'Official Court Record',
+        designationDate: item.designationDate || null,
+        lastVerified: item.lastVerified || null
+      };
+    }
+
+    function upsertCollection(targetArray, incomingArray, normalizer) {
+      const byId = new Map(targetArray.map((item, i) => [item.id, i]));
+      const byName = new Map(targetArray.map((item, i) => [normalizeNameKey(item.name), i]));
+      let added = 0, updated = 0;
+
+      incomingArray.forEach((raw, idx) => {
+        const rec = normalizer(raw, idx);
+        const nameKey = normalizeNameKey(rec.name);
+        const existingIdx = byId.has(rec.id) ? byId.get(rec.id) : byName.get(nameKey);
+        if (existingIdx === undefined) {
+          byId.set(rec.id, targetArray.length);
+          byName.set(nameKey, targetArray.length);
+          targetArray.push(rec);
+          added++;
+        } else {
+          const prev = targetArray[existingIdx];
+          const merged = {
+            ...prev, ...rec, id: prev.id,
+            surgeriesCount: prev.surgeriesCount > 0 && !(rec.surgeriesCount > 0) ? prev.surgeriesCount : rec.surgeriesCount,
+            surgeriesDisplay: prev.surgeriesCount > 0 && !(rec.surgeriesCount > 0) ? prev.surgeriesDisplay : rec.surgeriesDisplay
+          };
+          if (JSON.stringify(prev) !== JSON.stringify(merged)) {
+            targetArray[existingIdx] = merged;
+            updated++;
+          }
+        }
+      });
+      return { added, updated };
+    }
+
+    function saveDataToCache() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DOCTORS_CACHE, JSON.stringify(DOCTORS));
+        localStorage.setItem(STORAGE_KEYS.LAWYERS_CACHE, JSON.stringify(LAWYERS));
+      } catch {}
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SYNC_CONFIG, JSON.stringify({
+          intervalMs: syncState.intervalMs,
+          doctorsFeedUrl: syncState.doctorsFeedUrl,
+          lawyersFeedUrl: syncState.lawyersFeedUrl
+        }));
+      } catch {}
+    }
+
+    function loadPersistedState() {
+      const bundle = window.__PRAMAAN_BUNDLE__;
+      DOCTORS = (Array.isArray(bundle?.doctors) && bundle.doctors.length ? bundle.doctors : FALLBACK_DOCTORS).map(normalizeDoctor);
+      LAWYERS = (Array.isArray(bundle?.lawyers) && bundle.lawyers.length ? bundle.lawyers : FALLBACK_LAWYERS).map(normalizeLawyer);
+      if (bundle?.meta) syncState.meta = bundle.meta;
+      try {
+        const cd = JSON.parse(localStorage.getItem(STORAGE_KEYS.DOCTORS_CACHE) || 'null');
+        const cl = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAWYERS_CACHE) || 'null');
+        if (Array.isArray(cd) && cd.length) upsertCollection(DOCTORS, cd, normalizeDoctor);
+        if (Array.isArray(cl) && cl.length) upsertCollection(LAWYERS, cl, normalizeLawyer);
+        const cfg = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_CONFIG) || 'null');
+        if (cfg) {
+          if (typeof cfg.intervalMs === 'number') syncState.intervalMs = cfg.intervalMs;
+          if (typeof cfg.doctorsFeedUrl === 'string') syncState.doctorsFeedUrl = cfg.doctorsFeedUrl;
+          if (typeof cfg.lawyersFeedUrl === 'string') syncState.lawyersFeedUrl = cfg.lawyersFeedUrl;
+        }
+      } catch {}
+    }
+
+    function addSyncLog(message) {
+      syncState.logs.unshift({ time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }), message });
+      if (syncState.logs.length > 10) syncState.logs.length = 10;
+      renderSyncUI();
+    }
+
+    function renderSyncUI() {
+      const dotMap = {
+        syncing: 'bg-amber-500 animate-pulse',
+        synced: 'bg-emerald-600 dark:bg-emerald-400',
+        fallback: 'bg-sky-500',
+        error: 'bg-rose-500',
+        idle: 'bg-stone-400'
+      };
+      const cls = dotMap[syncState.status] || dotMap.idle;
+      syncStatusDot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${cls}`;
+      subbarDot.className = `w-1.5 h-1.5 rounded-full ${cls}`;
+      modalSyncDot.className = `w-2 h-2 rounded-full ${cls}`;
+
+      const spinning = syncState.status === 'syncing';
+      syncHeaderIcon.classList.toggle('animate-spin-sync', spinning);
+      quickSyncIcon.classList.toggle('animate-spin-sync', spinning);
+
+      const allCities = new Set([
+        ...DOCTORS.map(d => d.city).filter(c => c && c !== 'India'),
+        ...LAWYERS.map(l => l.city).filter(c => c && c !== 'India')
+      ]);
+
+      if (spinning) {
+        syncStatusLabel.textContent = 'Syncing';
+        subbarSyncText.textContent = 'Syncing official registries...';
+        modalSyncSummary.textContent = 'Syncing feeds...';
+      } else if (syncState.status === 'synced') {
+        const rel = formatRelativeTime(syncState.lastSyncAt);
+        syncStatusLabel.textContent = rel;
+        subbarSyncText.textContent = `Live feed • ${rel} • ${(DOCTORS.length + LAWYERS.length).toLocaleString('en-IN')} records across ${allCities.size} cities`;
+        modalSyncSummary.textContent = `Synced ${rel} (${syncState.sourceMode})`;
+      } else {
+        syncStatusLabel.textContent = 'Bundle';
+        subbarSyncText.textContent = `${(DOCTORS.length + LAWYERS.length).toLocaleString('en-IN')} verified records across ${allCities.size} Indian cities`;
+        modalSyncSummary.textContent = 'Verified bundle active';
+      }
+
+      modalSyncMeta.textContent = syncState.meta?.lastUpdated
+        ? `Build: ${new Date(syncState.meta.lastUpdated).toLocaleString('en-IN')} • ${allCities.size} cities`
+        : 'Checks ./data/doctors.json & ./data/lawyers.json automatically.';
+
+      syncLogList.innerHTML = syncState.logs.length
+        ? syncState.logs.map(e => `<li class="flex justify-between gap-2"><span class="truncate">${escapeHtml(e.message)}</span><span class="opacity-70 shrink-0">${escapeHtml(e.time)}</span></li>`).join('')
+        : '<li>No sync activity yet.</li>';
+    }
+
+    async function fetchJsonFeed(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function extractRecordsArray(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && Array.isArray(payload.records)) return payload.records;
+      if (payload && Array.isArray(payload.data)) return payload.data;
+      return null;
+    }
+
+    async function syncAllFeeds({ silent = false } = {}) {
+      if (syncState.status === 'syncing') return;
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      const docsUrl = syncState.doctorsFeedUrl.trim() || (isHttp ? './data/doctors.json' : '');
+      const lawsUrl = syncState.lawyersFeedUrl.trim() || (isHttp ? './data/lawyers.json' : '');
+
+      if (!docsUrl && !lawsUrl) {
+        syncState.status = 'fallback';
+        renderSyncUI();
+        return;
+      }
+
+      syncState.status = 'syncing';
+      renderSyncUI();
+      let added = 0, updated = 0, ok = false;
+
+      try {
+        const tasks = [];
+        if (docsUrl) tasks.push(fetchJsonFeed(docsUrl).then(p => {
+          const items = extractRecordsArray(p);
+          if (!items) throw new Error('Invalid doctors feed');
+          const r = upsertCollection(DOCTORS, items, normalizeDoctor);
+          added += r.added; updated += r.updated; ok = true;
+        }));
+        if (lawsUrl) tasks.push(fetchJsonFeed(lawsUrl).then(p => {
+          const items = extractRecordsArray(p);
+          if (!items) throw new Error('Invalid lawyers feed');
+          const r = upsertCollection(LAWYERS, items, normalizeLawyer);
+          added += r.added; updated += r.updated; ok = true;
+        }));
+        if (isHttp && !syncState.doctorsFeedUrl && !syncState.lawyersFeedUrl) {
+          tasks.push(fetchJsonFeed('./data/meta.json').then(m => { if (m) syncState.meta = m; }).catch(() => {}));
+        }
+
+        await Promise.allSettled(tasks);
+        if (ok) {
+          saveDataToCache();
+          syncState.lastSyncAt = Date.now();
+          syncState.status = 'synced';
+          syncState.sourceMode = (syncState.doctorsFeedUrl || syncState.lawyersFeedUrl) ? 'Remote Feed' : 'JSON Feed';
+          refreshActiveView(false);
+          if (added || updated) {
+            const msg = `Synced: +${added} added, ${updated} updated`;
+            addSyncLog(msg);
+            showToast(msg);
+          } else {
+            addSyncLog('Feed checked — up to date');
+            if (!silent) showToast('Directory up to date');
+          }
+        } else {
+          syncState.status = 'error';
+          addSyncLog('Sync failed');
+          if (!silent) showToast('Feed unreachable');
+        }
+      } catch (err) {
+        syncState.status = 'error';
+        addSyncLog(err.message);
+      }
+      renderSyncUI();
+    }
+
+    function resetAutoSyncTimer() {
+      if (syncTimerId) clearInterval(syncTimerId);
+      if (syncState.intervalMs > 0) {
+        syncTimerId = setInterval(() => {
+          if (document.visibilityState === 'visible') syncAllFeeds({ silent: true });
+        }, syncState.intervalMs);
+      }
+    }
+
+    // Active Dataset & Filters
+    function currentDataset() {
+      return state.activeTab === 'doctors' ? DOCTORS : LAWYERS;
+    }
+
+    function populateControlsForTab() {
+      const isDoc = state.activeTab === 'doctors';
+      const data = currentDataset();
+
+      // Primary Filter (Specialty / Court)
+      const field = isDoc ? 'specialty' : 'court';
+      const counts = new Map();
+      data.forEach(item => counts.set(item[field], (counts.get(item[field]) || 0) + 1));
+      const keys = Array.from(counts.keys()).sort((a, b) => counts.get(b) - counts.get(a));
+      primaryFilterSel.innerHTML = `<option value="All">${isDoc ? `All Specialties (${keys.length})` : `All Courts (${keys.length})`}</option>` +
+        keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)} (${counts.get(k)})</option>`).join('');
+      primaryFilterSel.value = keys.includes(state.primaryFilter) ? state.primaryFilter : 'All';
+      state.primaryFilter = primaryFilterSel.value;
+
+      // City Filter
+      const cityCounts = new Map();
+      data.forEach(item => cityCounts.set(item.city, (cityCounts.get(item.city) || 0) + 1));
+      const cities = Array.from(cityCounts.keys()).sort((a, b) => (cityCounts.get(b) - cityCounts.get(a)) || a.localeCompare(b));
+      cityFilterSel.innerHTML = `<option value="All">All Cities (${cities.length})</option>` +
+        cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${cityCounts.get(c)})</option>`).join('');
+      cityFilterSel.value = cities.includes(state.cityFilter) ? state.cityFilter : 'All';
+      state.cityFilter = cityFilterSel.value;
+
+      // Top Cities Quick Ribbon (up to 8 cities so it stays crisp without clipping)
+      const topCities = ['All', ...cities.filter(c => c !== 'India').slice(0, 8)];
+      quickCityRibbon.innerHTML = topCities.map(c => {
+        const active = state.cityFilter === c;
+        const activeCls = isDoc
+          ? 'bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] border-transparent'
+          : 'bg-[#9E3F20] dark:bg-[#E09153] text-white dark:text-[#0D0E10] border-transparent';
+        const idleCls = 'surface-card hair-border text-[#5C584F] dark:text-[#98938A] hover:text-[#161513] dark:hover:text-[#F2EFE9]';
+        return `<button type="button" data-quick-city="${escapeHtml(c)}" class="px-2.5 py-1 rounded text-xs font-medium border shrink-0 transition-colors ${active ? activeCls : idleCls}">${c === 'All' ? 'All India' : escapeHtml(c)}</button>`;
+      }).join('');
+
+      // Sort Options
+      if (isDoc) {
+        sortSelect.innerHTML = `
+          <option value="surgeries_desc">Milestones First</option>
+          <option value="exp_desc">Experience</option>
+          <option value="name_asc">Name (A–Z)</option>
+          <option value="city_asc">City (A–Z)</option>
+        `;
+        if (!['surgeries_desc', 'exp_desc', 'name_asc', 'city_asc'].includes(state.sortBy)) state.sortBy = 'surgeries_desc';
+      } else {
+        sortSelect.innerHTML = `
+          <option value="court_asc">By Court</option>
+          <option value="name_asc">Name (A–Z)</option>
+          <option value="city_asc">City (A–Z)</option>
+        `;
+        if (!['court_asc', 'name_asc', 'city_asc'].includes(state.sortBy)) state.sortBy = 'court_asc';
+      }
+      sortSelect.value = state.sortBy;
+
+      // Practice Area row (Lawyers only)
+      lawyerAreaRow.classList.toggle('hidden', isDoc);
+      if (!isDoc) {
+        const areas = ['All', ...new Set(LAWYERS.map(l => l.practiceArea))].sort((a, b) => a === 'All' ? -1 : a.localeCompare(b));
+        lawyerAreaFilter.innerHTML = areas.map(a => `<option value="${escapeHtml(a)}">${a === 'All' ? 'All Practice Areas' : escapeHtml(a)}</option>`).join('');
+        lawyerAreaFilter.value = areas.includes(state.areaFilter) ? state.areaFilter : 'All';
+      }
+
+      // Chart button only on Doctors
+      toggleChartBtn.classList.toggle('hidden', !isDoc);
+      if (!isDoc) {
+        chartPanel.classList.add('hidden');
+      } else {
+        chartPanel.classList.toggle('hidden', !state.showChart);
+      }
+    }
+
+    function getFilteredRecords() {
+      const q = state.query.trim().toLowerCase();
+      if (state.activeTab === 'doctors') {
+        const list = DOCTORS.filter(d => {
+          if (state.primaryFilter !== 'All' && d.specialty !== state.primaryFilter) return false;
+          if (state.cityFilter !== 'All' && d.city !== state.cityFilter) return false;
+          if (!q) return true;
+          return d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q) ||
+                 d.hospital.toLowerCase().includes(q) || d.city.toLowerCase().includes(q) ||
+                 d.honours.toLowerCase().includes(q);
+        });
+        if (state.sortBy === 'surgeries_desc') list.sort((a, b) => (b.surgeriesCount - a.surgeriesCount) || a.name.localeCompare(b.name));
+        else if (state.sortBy === 'exp_desc') list.sort((a, b) => (b.experienceYears - a.experienceYears) || a.name.localeCompare(b.name));
+        else if (state.sortBy === 'city_asc') list.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+        else list.sort((a, b) => a.name.localeCompare(b.name));
+        return list;
+      } else {
+        const list = LAWYERS.filter(l => {
+          if (state.primaryFilter !== 'All' && l.court !== state.primaryFilter) return false;
+          if (state.cityFilter !== 'All' && l.city !== state.cityFilter) return false;
+          if (state.areaFilter !== 'All' && l.practiceArea !== state.areaFilter) return false;
+          if (!q) return true;
+          return l.name.toLowerCase().includes(q) || l.court.toLowerCase().includes(q) ||
+                 l.practiceArea.toLowerCase().includes(q) || l.city.toLowerCase().includes(q) ||
+                 l.highlights.toLowerCase().includes(q);
+        });
+        if (state.sortBy === 'court_asc') list.sort((a, b) => a.court.localeCompare(b.court) || a.name.localeCompare(b.name));
+        else if (state.sortBy === 'city_asc') list.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+        else list.sort((a, b) => a.name.localeCompare(b.name));
+        return list;
+      }
+    }
+
+    function renderDossierContent(rec) {
+      const isDoc = state.activeTab === 'doctors';
+      if (!rec) return '<p class="text-xs font-mono text-[#5C584F] dark:text-[#98938A]">Select any entry to inspect its verified dossier.</p>';
+
+      if (isDoc) {
+        const isCompared = state.compareIds.includes(rec.id);
+        return `
+          <div class="flex items-start justify-between gap-3 border-b hair-border pb-4 pr-10">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-[#0E5A4A] dark:text-[#47B89A]">${escapeHtml(rec.specialty)}</span>
+              <h2 id="modal-name" class="font-serif text-2xl font-semibold leading-tight mt-1">${escapeHtml(rec.name)}</h2>
+              <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-1">${escapeHtml(rec.hospital)} • ${escapeHtml(rec.city)}</p>
+            </div>
+            <button type="button" data-compare-id="${escapeHtml(rec.id)}" class="px-2.5 py-1 rounded text-xs font-mono border hair-border shrink-0 ${isCompared ? 'bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] border-transparent' : 'surface-muted'}">${isCompared ? 'Compared ✓' : '+ Compare'}</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 my-4">
+            <div class="p-3 rounded border hair-border surface-muted">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">${escapeHtml(rec.metricLabel)}</div>
+              <div class="font-serif text-2xl font-semibold text-[#0E5A4A] dark:text-[#47B89A] tabular mt-0.5 truncate">${escapeHtml(rec.surgeriesDisplay)}</div>
+            </div>
+            <div class="p-3 rounded border hair-border surface-muted">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">Standing</div>
+              <div class="font-serif text-2xl font-semibold tabular mt-0.5 truncate">${escapeHtml(rec.experienceDisplay)}</div>
+            </div>
+          </div>
+
+          ${rec.secondaryStat ? `<p class="text-xs p-2.5 rounded border hair-border mb-3"><span class="font-semibold">Additional Metric:</span> ${escapeHtml(rec.secondaryStat)}</p>` : ''}
+          <div class="space-y-1.5 mb-4">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">Verified Record</div>
+            <p class="text-sm leading-relaxed opacity-90">${escapeHtml(rec.highlights)}</p>
+          </div>
+
+          <div id="live-wiki-box" class="mb-4"></div>
+
+          <div class="pt-4 border-t hair-border flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono text-[#5C584F] dark:text-[#98938A] truncate">${escapeHtml(rec.sourceLabel)}</span>
+            <div class="flex items-center gap-2">
+              <a href="${escapeHtml(sanitizeUrl(rec.portalUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23]">NMC Portal ↗</a>
+              <a href="${escapeHtml(sanitizeUrl(rec.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded bg-[#0E5A4A] dark:bg-[#47B89A] text-white dark:text-[#0D0E10] text-xs font-semibold">Official Source ↗</a>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="border-b hair-border pb-4">
+            <span class="text-[10px] font-mono uppercase tracking-[0.15em] text-[#9E3F20] dark:text-[#E09153]">${escapeHtml(rec.court)}</span>
+            <h2 id="modal-name" class="font-serif text-2xl font-semibold leading-tight mt-1">${escapeHtml(rec.name)}</h2>
+            <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-1">${escapeHtml(rec.designation)} • ${escapeHtml(rec.city)}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 my-4 text-xs">
+            <span class="px-2.5 py-1 rounded border hair-border surface-muted font-medium">${escapeHtml(rec.practiceArea)}</span>
+            ${rec.designationDate ? `<span class="px-2.5 py-1 rounded border hair-border font-mono">Desig: ${escapeHtml(rec.designationDate)}</span>` : ''}
+          </div>
+
+          <div class="space-y-1.5 mb-4">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A]">Official Designation &amp; Notes</div>
+            <p class="text-sm leading-relaxed opacity-90">${escapeHtml(rec.highlights)}</p>
+          </div>
+
+          <div id="live-wiki-box" class="mb-4"></div>
+
+          <div class="pt-4 border-t hair-border flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-mono text-[#5C584F] dark:text-[#98938A] truncate">${escapeHtml(rec.sourceLabel)}</span>
+            <div class="flex items-center gap-2">
+              <a href="${escapeHtml(sanitizeUrl(rec.portalUrl))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded border hair-border text-xs font-medium hover:bg-[#ECE7DC] dark:hover:bg-[#1B1E23]">Court Portal ↗</a>
+              <a href="${escapeHtml(sanitizeUrl(rec.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded bg-[#9E3F20] dark:bg-[#E09153] text-white dark:text-[#0D0E10] text-xs font-semibold">Official Record ↗</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function enrichLiveWiki(sourceUrl) {
+      const box = document.getElementById('live-wiki-box');
+      const match = sourceUrl?.match(/https?:\/\/en\.wikipedia\.org\/wiki\/([^#?]+)/i);
+      if (!box || !match) return;
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(decodeURIComponent(match[1]))}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.extract) {
+          box.innerHTML = `
+            <div class="p-3 rounded border hair-border surface-muted">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-[#5C584F] dark:text-[#98938A] mb-1">Public Bio Summary</div>
+              <p class="text-xs leading-relaxed opacity-90">${escapeHtml(data.extract)}</p>
+            </div>
+          `;
+        }
+      } catch {}
+    }
+
+    function selectRecord(id, openModalOnMobile = false) {
+      state.selectedId = id;
+      const rec = currentDataset().find(r => r.id === id);
+      if (!rec) return;
+      const html = renderDossierContent(rec);
+      inspectorPane.innerHTML = html;
+      enrichLiveWiki(rec.sourceUrl);
+      if (openModalOnMobile || window.innerWidth < 1024) {
+        modalBody.innerHTML = html;
+        detailModal.classList.remove('hidden');
+        enrichLiveWiki(rec.sourceUrl);
+      }
+      renderRowsOnlyHighlight();
+    }
+
+    function renderRowsOnlyHighlight() {
+      const activeCls = state.activeTab === 'doctors' ? 'row-active' : 'row-active-law';
+      recordsContainer.querySelectorAll('[data-row-id]').forEach(row => {
+        row.classList.remove('row-active', 'row-active-law');
+        if (row.getAttribute('data-row-id') === state.selectedId) {
+          row.classList.add(activeCls);
+        }
+      });
+    }
+
+    function renderRecords() {
+      navDoctorsCount.textContent = DOCTORS.length;
+      navLawyersCount.textContent = LAWYERS.length;
+
+      const isDoc = state.activeTab === 'doctors';
+      const list = getFilteredRecords();
+
+      // Update Hero & Telemetry Ledger
+      if (isDoc) {
+        heroHeading.textContent = 'Verified Indian Doctors & Surgical Records';
+        heroSubtitle.textContent = 'Publicly documented physicians, surgeons, and hospital milestones across India — linked directly to official registries and live lookup gateways.';
+        kpi1Label.textContent = 'Doctors'; kpi1Val.textContent = list.length.toLocaleString('en-IN');
+        const totalSurg = list.reduce((s, d) => s + d.surgeriesCount, 0);
+        kpi2Label.textContent = 'Procedures'; kpi2Val.textContent = totalSurg > 0 ? totalSurg.toLocaleString('en-IN') + '+' : 'Verified';
+        kpi2Val.className = 'font-serif text-2xl font-semibold tabular text-[#0E5A4A] dark:text-[#47B89A] mt-0.5';
+        kpi3Label.textContent = 'Specialties'; kpi3Val.textContent = new Set(list.map(d => d.specialty)).size;
+        kpi4Label.textContent = 'Cities'; kpi4Val.textContent = new Set(list.map(d => d.city).filter(c => c && c !== 'India')).size;
+      } else {
+        heroHeading.textContent = 'Senior Advocates & Indian Court Registry';
+        heroSubtitle.textContent = 'Cumulative Supreme Court of India Senior Advocate designations, High Court counsel, and jurists across India with 1-click official redirects.';
+        kpi1Label.textContent = 'Advocates'; kpi1Val.textContent = list.length.toLocaleString('en-IN');
+        kpi2Label.textContent = 'Courts'; kpi2Val.textContent = new Set(list.map(l => l.court)).size;
+        kpi2Val.className = 'font-serif text-2xl font-semibold tabular text-[#9E3F20] dark:text-[#E09153] mt-0.5';
+        kpi3Label.textContent = 'Areas'; kpi3Val.textContent = new Set(list.map(l => l.practiceArea)).size;
+        kpi4Label.textContent = 'Cities'; kpi4Val.textContent = new Set(list.map(l => l.city).filter(c => c && c !== 'India')).size;
+      }
+
+      const ps = state.pageSize;
+      const totalPages = Math.max(1, Math.ceil(list.length / ps));
+      if (state.page > totalPages) state.page = totalPages;
+      const startIdx = (state.page - 1) * ps;
+      const pageItems = list.slice(startIdx, startIdx + ps);
+
+      if (list.length === 0) {
+        recordsContainer.innerHTML = '';
+        recordsContainer.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        paginationBar.classList.add('hidden');
+        inspectorPane.innerHTML = renderDossierContent(null);
+      } else {
+        recordsContainer.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+
+        if (!state.selectedId || !list.some(r => r.id === state.selectedId)) {
+          state.selectedId = pageItems[0].id;
+        }
+
+        if (state.viewMode === 'table') {
+          recordsContainer.innerHTML = `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b hair-border surface-muted font-mono uppercase tracking-wider text-[10px] text-[#5C584F] dark:text-[#98938A]">
+                    <th class="py-2.5 px-4">Name</th>
+                    <th class="py-2.5 px-3">${isDoc ? 'Specialty' : 'Court'}</th>
+                    <th class="py-2.5 px-3">City</th>
+                    <th class="py-2.5 px-3 text-right">${isDoc ? 'Metric' : 'Designation'}</th>
+                    <th class="py-2.5 px-4 text-right">Source</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#DDD6C7] dark:divide-[#272B32]">
+                  ${pageItems.map(r => {
+                    const active = r.id === state.selectedId ? (isDoc ? 'row-active' : 'row-active-law') : '';
+                    return `
+                      <tr data-row-id="${escapeHtml(r.id)}" class="cursor-pointer hover:bg-[#ECE7DC]/55 dark:hover:bg-[#1B1E23]/70 transition-colors ${active}">
+                        <td class="py-2.5 px-4 font-semibold text-sm">${escapeHtml(r.name)}</td>
+                        <td class="py-2.5 px-3 text-[#5C584F] dark:text-[#98938A]">${escapeHtml(isDoc ? r.specialty : r.court)}</td>
+                        <td class="py-2.5 px-3">${escapeHtml(r.city)}</td>
+                        <td class="py-2.5 px-3 text-right font-mono tabular ${isDoc && r.surgeriesCount > 0 ? 'text-[#0E5A4A] dark:text-[#47B89A] font-semibold' : ''}">${escapeHtml(isDoc ? r.surgeriesDisplay : (r.designationDate || r.designation))}</td>
+                        <td class="py-2.5 px-4 text-right"><a href="${escapeHtml(sanitizeUrl(r.sourceUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-mono underline hover:opacity-75">↗</a></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          recordsContainer.innerHTML = pageItems.map(r => {
+            const active = r.id === state.selectedId ? (isDoc ? 'row-active' : 'row-active-law') : '';
+            if (isDoc) {
+              const hasSurg = r.surgeriesCount > 0;
+              return `
+                <article data-row-id="${escapeHtml(r.id)}" class="p-4 sm:px-5 cursor-pointer hover:bg-[#ECE7DC]/45 dark:hover:bg-[#1B1E23]/60 transition-colors flex items-start justify-between gap-4 ${active}">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h3 class="font-serif text-lg font-medium leading-snug">${escapeHtml(r.name)}</h3>
+                      <span class="text-[11px] font-mono text-[#0E5A4A] dark:text-[#47B89A]">${escapeHtml(r.specialty)}</span>
+                    </div>
+                    <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-0.5 truncate">${escapeHtml(r.hospital)} • <span class="underline decoration-dotted" data-filter-city="${escapeHtml(r.city)}">${escapeHtml(r.city)}</span></p>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0 text-right">
+                    <div>
+                      <div class="font-mono text-sm font-semibold tabular ${hasSurg ? 'text-[#0E5A4A] dark:text-[#47B89A]' : 'text-[#5C584F] dark:text-[#98938A]'}">${escapeHtml(hasSurg ? r.surgeriesDisplay : 'Verified')}</div>
+                      <div class="text-[10px] font-mono uppercase text-[#5C584F] dark:text-[#98938A]">${escapeHtml(hasSurg ? 'procedures' : 'registry')}</div>
+                    </div>
+                    <a href="${escapeHtml(sanitizeUrl(r.sourceUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open Official Source" class="w-7 h-7 rounded border hair-border flex items-center justify-center text-xs hover:bg-[#161513] hover:text-white dark:hover:bg-[#F2EFE9] dark:hover:text-[#0D0E10] transition-colors">↗</a>
+                  </div>
+                </article>
+              `;
+            } else {
+              return `
+                <article data-row-id="${escapeHtml(r.id)}" class="p-4 sm:px-5 cursor-pointer hover:bg-[#ECE7DC]/45 dark:hover:bg-[#1B1E23]/60 transition-colors flex items-start justify-between gap-4 ${active}">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                      <h3 class="font-serif text-lg font-medium leading-snug">${escapeHtml(r.name)}</h3>
+                      <span class="text-[11px] font-mono text-[#9E3F20] dark:text-[#E09153]">${escapeHtml(r.court)}</span>
+                    </div>
+                    <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-0.5 truncate">${escapeHtml(r.practiceArea)} • <span class="underline decoration-dotted" data-filter-city="${escapeHtml(r.city)}">${escapeHtml(r.city)}</span></p>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0 text-right">
+                    <div class="hidden sm:block">
+                      <div class="font-mono text-xs font-medium">${escapeHtml(r.designationDate || r.designation)}</div>
+                      <div class="text-[10px] font-mono uppercase text-[#5C584F] dark:text-[#98938A]">${r.designationDate ? 'designated' : 'standing'}</div>
+                    </div>
+                    <a href="${escapeHtml(sanitizeUrl(r.sourceUrl))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open Official Source" class="w-7 h-7 rounded border hair-border flex items-center justify-center text-xs hover:bg-[#161513] hover:text-white dark:hover:bg-[#F2EFE9] dark:hover:text-[#0D0E10] transition-colors">↗</a>
+                  </div>
+                </article>
+              `;
+            }
+          }).join('');
+        }
+
+        const selectedRec = list.find(r => r.id === state.selectedId) || pageItems[0];
+        inspectorPane.innerHTML = renderDossierContent(selectedRec);
+        enrichLiveWiki(selectedRec.sourceUrl);
+
+        if (totalPages > 1) {
+          paginationBar.classList.remove('hidden');
+          pageInfo.textContent = `${startIdx + 1}–${Math.min(startIdx + ps, list.length)} of ${list.length} • Page ${state.page}/${totalPages}`;
+          firstPageBtn.disabled = state.page <= 1;
+          prevPageBtn.disabled = state.page <= 1;
+          nextPageBtn.disabled = state.page >= totalPages;
+          lastPageBtn.disabled = state.page >= totalPages;
+        } else {
+          paginationBar.classList.add('hidden');
+        }
+      }
+
+      if (isDoc && state.showChart) renderChart(list);
+      renderCompareBar();
+    }
+
+    function refreshActiveView(resetPage = true) {
+      if (resetPage) state.page = 1;
+      populateControlsForTab();
+      renderRecords();
+      renderSyncUI();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.primaryFilter = 'All';
+      state.cityFilter = 'All';
+      state.areaFilter = 'All';
+      state.query = '';
+      state.selectedId = null;
+      state.page = 1;
+      globalSearch.value = '';
+
+      if (tab === 'doctors') {
+        tabDoctors.className = 'h-full inline-flex items-center gap-2 text-xs sm:text-sm font-semibold border-b-2 border-[#0E5A4A] dark:border-[#47B89A] text-[#0E5A4A] dark:text-[#47B89A] transition-colors';
+        tabLawyers.className = 'h-full inline-flex items-center gap-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-[#5C584F] dark:text-[#98938A] hover:text-[#161513] dark:hover:text-[#F2EFE9] transition-colors';
+      } else {
+        tabLawyers.className = 'h-full inline-flex items-center gap-2 text-xs sm:text-sm font-semibold border-b-2 border-[#9E3F20] dark:border-[#E09153] text-[#9E3F20] dark:text-[#E09153] transition-colors';
+        tabDoctors.className = 'h-full inline-flex items-center gap-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-[#5C584F] dark:text-[#98938A] hover:text-[#161513] dark:hover:text-[#F2EFE9] transition-colors';
+      }
+      refreshActiveView(true);
+    }
+
+    function renderChart(list) {
+      const ctx = document.getElementById('surgeries-chart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      const dark = isDarkMode();
+      const top = list.filter(d => d.surgeriesCount > 0).slice(0, 15);
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top.map(d => d.name.replace('Prof. (Dr.) ', 'Dr. ')),
+          datasets: [{
+            label: 'Reported Primary Surgeries',
+            data: top.map(d => d.surgeriesCount),
+            backgroundColor: dark ? '#47B89A' : '#0E5A4A',
+            borderRadius: 3,
+            barThickness: 15
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: dark ? '#1B1E23' : '#161513',
+              callbacks: { label: c => ` ${c.raw.toLocaleString('en-IN')}+ procedures` }
+            }
+          },
+          scales: {
+            x: { grid: { color: dark ? '#272B32' : '#DDD6C7' }, ticks: { color: dark ? '#98938A' : '#5C584F', callback: v => v >= 1000 ? (v / 1000) + 'k' : v, font: { size: 11 } } },
+            y: { grid: { display: false }, ticks: { color: dark ? '#F2EFE9' : '#161513', font: { size: 11 } } }
+          }
+        }
+      });
+      setTimeout(() => chartInstance?.resize(), 50);
+    }
+
+    function renderCompareBar() {
+      const count = state.compareIds.length;
+      if (count === 0) { compareBar.classList.add('hidden'); return; }
+      compareBar.classList.remove('hidden');
+      compareCountBadge.textContent = count;
+      compareNames.textContent = state.compareIds.map(id => DOCTORS.find(d => d.id === id)?.name).filter(Boolean).join(' • ');
+      openCompareBtn.disabled = count < 2;
+      openCompareBtn.classList.toggle('opacity-50', count < 2);
+    }
+
+    function openComparisonModal() {
+      const selected = state.compareIds.map(id => DOCTORS.find(d => d.id === id)).filter(Boolean);
+      if (selected.length < 2) return;
+      const rows = [
+        { label: 'Specialty', render: d => escapeHtml(d.specialty) },
+        { label: 'Metric', render: d => `<span class="font-mono font-semibold text-[#0E5A4A] dark:text-[#47B89A]">${escapeHtml(d.surgeriesDisplay)}</span> <span class="block text-[11px] opacity-70">${escapeHtml(d.metricLabel)}</span>` },
+        { label: 'Experience', render: d => escapeHtml(d.experienceDisplay) },
+        { label: 'Hospital', render: d => escapeHtml(d.hospital) },
+        { label: 'City', render: d => escapeHtml(d.city) },
+        { label: 'Source', render: d => `<a href="${escapeHtml(sanitizeUrl(d.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="underline font-mono text-xs">Verify ↗</a>` }
+      ];
+      compareTableWrap.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead><tr class="border-b hair-border"><th class="py-2.5 pr-4 font-mono text-[10px] uppercase tracking-wider opacity-70 w-32">Field</th>${selected.map(d => `<th class="py-2.5 px-3 font-serif text-base font-medium">${escapeHtml(d.name)}</th>`).join('')}</tr></thead>
+          <tbody class="divide-y divide-[#DDD6C7] dark:divide-[#272B32]">${rows.map(r => `<tr><td class="py-2.5 pr-4 font-mono text-[11px] opacity-70 align-top">${escapeHtml(r.label)}</td>${selected.map(d => `<td class="py-2.5 px-3 align-top">${r.render(d)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      `;
+      compareModal.classList.remove('hidden');
+    }
+
+    // Gov Hub
+    function renderGovPortals() {
+      const q = govRedirectQuery.value.trim();
+      govPortalsGrid.innerHTML = OFFICIAL_PORTALS.map(p => `
+        <a href="${escapeHtml(sanitizeUrl(p.buildUrl(q)))}" target="_blank" rel="noopener noreferrer" class="group p-4 rounded border hair-border surface-muted hover:border-[#0E5A4A] dark:hover:border-[#47B89A] transition-colors flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-[#0E5A4A] dark:text-[#47B89A]">${escapeHtml(p.badge)}</span>
+              <span class="text-xs font-mono group-hover:translate-x-0.5 transition-transform">↗</span>
+            </div>
+            <h4 class="font-serif text-base font-medium">${escapeHtml(p.title)}</h4>
+            <p class="text-xs text-[#5C584F] dark:text-[#98938A] mt-1">${escapeHtml(p.desc)}</p>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function switchGovTab(tab) {
+      const active = 'px-3.5 py-1.5 rounded text-xs font-semibold bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10]';
+      const idle = 'px-3.5 py-1.5 rounded text-xs font-semibold border hair-border surface-muted';
+      govTabRedirects.className = tab === 'redirects' ? active : idle;
+      govTabWikidata.className = tab === 'wikidata' ? active : idle;
+      govTabDatagov.className = tab === 'datagov' ? active : idle;
+      govPanelRedirects.classList.toggle('hidden', tab !== 'redirects');
+      govPanelWikidata.classList.toggle('hidden', tab !== 'wikidata');
+      govPanelDatagov.classList.toggle('hidden', tab !== 'datagov');
+    }
+
+    function openGovHub() {
+      govRedirectQuery.value = state.query || (state.cityFilter !== 'All' ? state.cityFilter : '');
+      if (state.cityFilter !== 'All') liveWdCity.value = state.cityFilter;
+      liveWdType.value = state.activeTab;
+      ogdTarget.value = state.activeTab;
+      switchGovTab('redirects');
+      renderGovPortals();
+      govHubModal.classList.remove('hidden');
+    }
+
+    async function runLiveWikidataFetch() {
+      const target = liveWdType.value;
+      const cityText = liveWdCity.value.trim();
+      wdFetchStatus.textContent = 'Querying Wikidata SPARQL...';
+      wdFetchPreview.innerHTML = '';
+      mergeWdResultsBtn.classList.add('hidden');
+      pendingWikidataRecords = [];
+
+      const occValues = target === 'doctors'
+        ? 'wd:Q39631 wd:Q774306 wd:Q19272786 wd:Q546636 wd:Q7190025 wd:Q16176381 wd:Q1919436 wd:Q2866154'
+        : 'wd:Q40348 wd:Q16533 wd:Q185351';
+      const cityClause = cityText ? `?loc rdfs:label ?locL. FILTER(CONTAINS(LCASE(STR(?locL)), "${cityText.replace(/"/g, '').toLowerCase()}"))` : '';
+      const sparql = `
+        SELECT DISTINCT ?person ?personLabel ?occLabel ?locLabel ?site ?article WHERE {
+          ?person wdt:P31 wd:Q5; wdt:P27 wd:Q668; wdt:P106 ?occ.
+          VALUES ?occ { ${occValues} }
+          ?article schema:about ?person; schema:isPartOf <https://en.wikipedia.org/>.
+          ${cityText ? '{ ?person wdt:P937 ?loc. } UNION { ?person wdt:P551 ?loc. } UNION { ?person wdt:P19 ?loc. }' : 'OPTIONAL { ?person wdt:P937 ?loc. }'}
+          ${cityClause}
+          OPTIONAL { ?person wdt:P856 ?site. }
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+        } LIMIT 100
+      `;
+      try {
+        const res = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`, { headers: { Accept: 'application/sparql-results+json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const seen = new Set();
+        for (const r of json.results.bindings) {
+          const qid = r.person.value.split('/').pop();
+          const name = r.personLabel?.value;
+          if (!name || /^Q\d+$/.test(name) || seen.has(qid)) continue;
+          seen.add(qid);
+          const city = (r.locLabel?.value && !/^Q\d+$/.test(r.locLabel.value)) ? r.locLabel.value : (cityText || 'India');
+          const url = r.site?.value || r.article?.value;
+          pendingWikidataRecords.push(target === 'doctors'
+            ? normalizeDoctor({ id: `wd-${qid.toLowerCase()}`, name: /^(Dr\.|Prof\.)/i.test(name) ? name : `Dr. ${name}`, city, secondaryStat: r.occLabel?.value, sourceUrl: url, sourceLabel: 'Wikidata / Wikipedia' })
+            : normalizeLawyer({ id: `wd-law-${qid.toLowerCase()}`, name, city, designation: r.occLabel?.value || 'Advocate', sourceUrl: url, sourceLabel: 'Wikidata / Wikipedia' })
+          );
+        }
+        wdFetchStatus.textContent = `Fetched ${pendingWikidataRecords.length} verified records.`;
+        if (pendingWikidataRecords.length) {
+          mergeWdResultsBtn.classList.remove('hidden');
+          wdFetchPreview.innerHTML = pendingWikidataRecords.slice(0, 20).map(r => `
+            <div class="p-2.5 rounded border hair-border surface-muted flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium truncate">${escapeHtml(r.name)} <span class="opacity-70">• ${escapeHtml(r.city)}</span></span>
+              <a href="${escapeHtml(sanitizeUrl(r.sourceUrl))}" target="_blank" rel="noopener noreferrer" class="font-mono underline shrink-0">Redirect ↗</a>
+            </div>
+          `).join('');
+        }
+      } catch (err) { wdFetchStatus.textContent = `Error: ${err.message}`; }
+    }
+
+    async function runLiveDataGovFetch() {
+      const rid = ogdResourceId.value.trim(), key = ogdApiKey.value.trim(), target = ogdTarget.value;
+      const limit = Math.min(500, Math.max(1, Number(ogdLimit.value) || 100));
+      if (!rid || !key) { ogdFetchStatus.textContent = 'Resource ID and API Key required.'; return; }
+      ogdFetchStatus.textContent = 'Fetching api.data.gov.in...';
+      try {
+        const res = await fetch(`https://api.data.gov.in/resource/${encodeURIComponent(rid)}?api-key=${encodeURIComponent(key)}&format=json&limit=${limit}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const rows = Array.isArray(payload?.records) ? payload.records : [];
+        const portalUrl = `https://www.data.gov.in/resource/${encodeURIComponent(rid)}`;
+        const normalized = rows.map((row, i) => {
+          const name = row.doctor_name || row.hospital_name || row.facility_name || row.name || `OGD #${i + 1}`;
+          const city = row.city || row.district || row.state || 'India';
+          return target === 'lawyers'
+            ? { id: `ogd-law-${rid}-${i}`, name, city, court: row.court || 'Gov Registry', sourceUrl: portalUrl, portalUrl }
+            : { id: `ogd-doc-${rid}-${i}`, name, city, hospital: row.hospital_name || 'Gov Registry', specialty: row.specialty || 'Public Health', sourceUrl: portalUrl, portalUrl };
+        });
+        const merged = target === 'lawyers' ? upsertCollection(LAWYERS, normalized, normalizeLawyer) : upsertCollection(DOCTORS, normalized, normalizeDoctor);
+        saveDataToCache();
+        refreshActiveView(false);
+        const msg = `data.gov.in: +${merged.added} added, ${merged.updated} updated`;
+        ogdFetchStatus.textContent = msg;
+        addSyncLog(msg);
+        showToast(msg);
+      } catch (err) { ogdFetchStatus.textContent = `Error: ${err.message}`; }
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Bindings
+    tabDoctors.addEventListener('click', () => switchTab('doctors'));
+    tabLawyers.addEventListener('click', () => switchTab('lawyers'));
+
+    globalSearch.addEventListener('input', e => { state.query = e.target.value; state.page = 1; renderRecords(); });
+    primaryFilterSel.addEventListener('change', e => { state.primaryFilter = e.target.value; state.page = 1; renderRecords(); });
+    cityFilterSel.addEventListener('change', e => { state.cityFilter = e.target.value; state.page = 1; populateControlsForTab(); renderRecords(); });
+    sortSelect.addEventListener('change', e => { state.sortBy = e.target.value; state.page = 1; renderRecords(); });
+    lawyerAreaFilter.addEventListener('change', e => { state.areaFilter = e.target.value; state.page = 1; renderRecords(); });
+
+    quickCityRibbon.addEventListener('click', e => {
+      const btn = e.target.closest('[data-quick-city]');
+      if (!btn) return;
+      state.cityFilter = btn.getAttribute('data-quick-city');
+      state.page = 1;
+      populateControlsForTab();
+      renderRecords();
+    });
+
+    viewModeListBtn.addEventListener('click', () => {
+      state.viewMode = 'dossier';
+      viewModeListBtn.className = 'px-2.5 py-1 rounded-sm font-medium bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10]';
+      viewModeTableBtn.className = 'px-2.5 py-1 rounded-sm font-medium text-[#5C584F] dark:text-[#98938A]';
+      renderRecords();
+    });
+
+    viewModeTableBtn.addEventListener('click', () => {
+      state.viewMode = 'table';
+      viewModeTableBtn.className = 'px-2.5 py-1 rounded-sm font-medium bg-[#161513] dark:bg-[#F2EFE9] text-[#F4F1EA] dark:text-[#0D0E10]';
+      viewModeListBtn.className = 'px-2.5 py-1 rounded-sm font-medium text-[#5C584F] dark:text-[#98938A]';
+      renderRecords();
+    });
+
+    toggleChartBtn.addEventListener('click', () => {
+      state.showChart = !state.showChart;
+      chartPanel.classList.toggle('hidden', !state.showChart);
+      toggleChartLabel.textContent = state.showChart ? 'Hide Chart' : 'Volume Chart';
+      if (state.showChart) renderChart(getFilteredRecords());
+    });
+
+    recordsContainer.addEventListener('click', e => {
+      const cityEl = e.target.closest('[data-filter-city]');
+      if (cityEl) {
+        e.stopPropagation();
+        state.cityFilter = cityEl.getAttribute('data-filter-city');
+        state.page = 1;
+        populateControlsForTab();
+        renderRecords();
+        return;
+      }
+      const row = e.target.closest('[data-row-id]');
+      if (row) selectRecord(row.getAttribute('data-row-id'), false);
+    });
+
+    document.addEventListener('click', e => {
+      const cmp = e.target.closest('[data-compare-id]');
+      if (!cmp) return;
+      const id = cmp.getAttribute('data-compare-id');
+      if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
+      else {
+        if (state.compareIds.length >= 3) { showToast('Compare up to 3 doctors'); return; }
+        state.compareIds.push(id);
+      }
+      renderRecords();
+    });
+
+    pageSizeSelect.addEventListener('change', e => { state.pageSize = Number(e.target.value) || 15; state.page = 1; renderRecords(); });
+    firstPageBtn.addEventListener('click', () => { state.page = 1; renderRecords(); });
+    prevPageBtn.addEventListener('click', () => { if (state.page > 1) { state.page--; renderRecords(); } });
+    nextPageBtn.addEventListener('click', () => { state.page++; renderRecords(); });
+    lastPageBtn.addEventListener('click', () => { state.page = Math.max(1, Math.ceil(getFilteredRecords().length / state.pageSize)); renderRecords(); });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      state.query = ''; state.primaryFilter = 'All'; state.cityFilter = 'All'; state.areaFilter = 'All'; state.page = 1;
+      globalSearch.value = '';
+      refreshActiveView(true);
+    });
+
+    clearCompareBtn.addEventListener('click', () => { state.compareIds = []; renderRecords(); });
+    openCompareBtn.addEventListener('click', () => { if (state.compareIds.length >= 2) openComparisonModal(); });
+
+    closeDetailModal.addEventListener('click', () => detailModal.classList.add('hidden'));
+    detailModal.addEventListener('click', e => { if (e.target === detailModal) detailModal.classList.add('hidden'); });
+    closeCompareModal.addEventListener('click', () => compareModal.classList.add('hidden'));
+    compareModal.addEventListener('click', e => { if (e.target === compareModal) compareModal.classList.add('hidden'); });
+
+    openGovHubBtn.addEventListener('click', openGovHub);
+    emptyGovBtn.addEventListener('click', openGovHub);
+    closeGovHubModal.addEventListener('click', () => govHubModal.classList.add('hidden'));
+    govHubModal.addEventListener('click', e => { if (e.target === govHubModal) govHubModal.classList.add('hidden'); });
+    govTabRedirects.addEventListener('click', () => switchGovTab('redirects'));
+    govTabWikidata.addEventListener('click', () => switchGovTab('wikidata'));
+    govTabDatagov.addEventListener('click', () => switchGovTab('datagov'));
+    govRedirectQuery.addEventListener('input', renderGovPortals);
+    runWdFetchBtn.addEventListener('click', runLiveWikidataFetch);
+    mergeWdResultsBtn.addEventListener('click', () => {
+      if (!pendingWikidataRecords.length) return;
+      const target = liveWdType.value;
+      const r = target === 'doctors' ? upsertCollection(DOCTORS, pendingWikidataRecords, normalizeDoctor) : upsertCollection(LAWYERS, pendingWikidataRecords, normalizeLawyer);
+      saveDataToCache();
+      refreshActiveView(false);
+      showToast(`Merged: +${r.added} added, ${r.updated} updated`);
+      govHubModal.classList.add('hidden');
+    });
+    runOgdFetchBtn.addEventListener('click', runLiveDataGovFetch);
+
+    openImportBtn.addEventListener('click', () => importModal.classList.remove('hidden'));
+    closeImportModal.addEventListener('click', () => importModal.classList.add('hidden'));
+    importModal.addEventListener('click', e => { if (e.target === importModal) importModal.classList.add('hidden'); });
+    importFile.addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { importJson.value = String(rd.result || ''); showToast(`Loaded ${f.name}`); };
+      rd.readAsText(f);
+    });
+    loadSampleJsonBtn.addEventListener('click', () => {
+      importJson.value = JSON.stringify([{
+        name: importType.value === 'doctors' ? 'Dr. Sample Surgeon' : 'Adv. Sample Counsel',
+        city: 'Jaipur',
+        sourceUrl: 'https://www.nmc.org.in/'
+      }], null, 2);
+    });
+    applyImportBtn.addEventListener('click', () => {
+      try {
+        const items = extractRecordsArray(JSON.parse(importJson.value.trim()));
+        if (!items?.length) { showToast('Empty JSON array'); return; }
+        const r = importType.value === 'doctors' ? upsertCollection(DOCTORS, items, normalizeDoctor) : upsertCollection(LAWYERS, items, normalizeLawyer);
+        saveDataToCache();
+        refreshActiveView(false);
+        importModal.classList.add('hidden');
+        importJson.value = '';
+        showToast(`Imported: +${r.added} added, ${r.updated} updated`);
+      } catch { showToast('Invalid JSON'); }
+    });
+
+    openSyncBtn.addEventListener('click', () => {
+      syncIntervalSelect.value = String(syncState.intervalMs);
+      doctorsFeedUrlInput.value = syncState.doctorsFeedUrl;
+      lawyersFeedUrlInput.value = syncState.lawyersFeedUrl;
+      renderSyncUI();
+      syncModal.classList.remove('hidden');
+    });
+    closeSyncModal.addEventListener('click', () => syncModal.classList.add('hidden'));
+    syncModal.addEventListener('click', e => { if (e.target === syncModal) syncModal.classList.add('hidden'); });
+    quickSyncBtn.addEventListener('click', () => syncAllFeeds({ silent: false }));
+    modalSyncNowBtn.addEventListener('click', () => syncAllFeeds({ silent: false }));
+    saveSyncConfigBtn.addEventListener('click', () => {
+      syncState.intervalMs = Number(syncIntervalSelect.value) || 0;
+      syncState.doctorsFeedUrl = doctorsFeedUrlInput.value.trim();
+      syncState.lawyersFeedUrl = lawyersFeedUrlInput.value.trim();
+      saveSyncConfig();
+      resetAutoSyncTimer();
+      syncAllFeeds({ silent: false });
+      syncModal.classList.add('hidden');
+    });
+    exportDoctorsBtn.addEventListener('click', () => downloadJson('doctors.json', DOCTORS));
+    exportLawyersBtn.addEventListener('click', () => downloadJson('lawyers.json', LAWYERS));
+    resetCacheBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_KEYS.DOCTORS_CACHE); localStorage.removeItem(STORAGE_KEYS.LAWYERS_CACHE); } catch {}
+      loadPersistedState();
+      state.compareIds = [];
+      refreshActiveView(true);
+      showToast('Cache reset');
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        globalSearch.focus();
+      }
+      if (e.key === 'Escape') {
+        detailModal.classList.add('hidden');
+        compareModal.classList.add('hidden');
+        importModal.classList.add('hidden');
+        syncModal.classList.add('hidden');
+        govHubModal.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPersistedState();
+      refreshActiveView(true);
+      resetAutoSyncTimer();
+      syncAllFeeds({ silent: true });
+      setInterval(renderSyncUI, 30000);
+    });
+  </script>
+</body>
+</html>
