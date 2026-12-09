@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "lastUpdated": "2026-12-08T12:36:40.692Z",
+  "lastUpdated": "2026-12-09T13:56:02.232Z",
   "doctorsCount": 351,
   "lawyersCount": 1625,
   "totalRecords": 1976,
@@ -17,10 +17,14 @@
       "pdfUrl": "https://cdnbbsr.s3waas.gov.in/s3ec0490f1f4972d133619a60c30f3559e/uploads/2026/09/2026090317-1.pdf"
     },
     "wikidataDoctors": {
-      "error": "The operation was aborted due to timeout"
+      "fetched": 335,
+      "added": 0,
+      "updated": 335
     },
     "wikidataLawyers": {
-      "error": "The operation was aborted due to timeout"
+      "fetched": 975,
+      "added": 0,
+      "updated": 974
     }
   },
   "notes": "Multi-source verified directory maintained by scripts/update-directory.mjs"
