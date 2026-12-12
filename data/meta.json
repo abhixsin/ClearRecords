@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "lastUpdated": "2026-12-11T17:23:16.048Z",
+  "lastUpdated": "2026-12-12T16:16:35.763Z",
   "doctorsCount": 351,
   "lawyersCount": 1625,
   "totalRecords": 1976,
@@ -22,7 +22,7 @@
     "wikidataLawyers": {
       "fetched": 975,
       "added": 0,
-      "updated": 974
+      "updated": 975
     }
   },
   "notes": "Multi-source verified directory maintained by scripts/update-directory.mjs"
