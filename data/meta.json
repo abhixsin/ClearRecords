@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "lastUpdated": "2026-12-17T07:55:33.474Z",
+  "lastUpdated": "2026-12-18T07:31:25.612Z",
   "doctorsCount": 352,
   "lawyersCount": 1625,
   "totalRecords": 1977,
@@ -20,7 +20,9 @@
       "error": "The operation was aborted due to timeout"
     },
     "wikidataLawyers": {
-      "error": "The operation was aborted due to timeout"
+      "fetched": 975,
+      "added": 0,
+      "updated": 975
     }
   },
   "notes": "Multi-source verified directory maintained by scripts/update-directory.mjs"
