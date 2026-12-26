@@ -1,14 +1,14 @@
 {
   "version": "3.0.0",
-  "lastUpdated": "2026-12-25T08:21:22.684Z",
+  "lastUpdated": "2026-12-26T07:58:04.759Z",
   "doctorsCount": 352,
-  "lawyersCount": 1625,
-  "totalRecords": 1977,
+  "lawyersCount": 1626,
+  "totalRecords": 1978,
   "doctorCitiesCount": 109,
   "lawyerCitiesCount": 284,
   "totalCitiesCount": 343,
-  "sourcesChecked": 1977,
-  "sourcesReachable": 1977,
+  "sourcesChecked": 1978,
+  "sourcesReachable": 1978,
   "connectors": {
     "sciSeniorAdvocates": {
       "fetched": 677,
@@ -20,8 +20,8 @@
       "error": "The operation was aborted due to timeout"
     },
     "wikidataLawyers": {
-      "fetched": 975,
-      "added": 0,
+      "fetched": 976,
+      "added": 1,
       "updated": 974
     }
   },
