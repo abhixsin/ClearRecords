@@ -1,14 +1,14 @@
 {
   "version": "3.0.0",
-  "lastUpdated": "2026-12-30T08:49:38.982Z",
+  "lastUpdated": "2026-12-31T08:48:40.743Z",
   "doctorsCount": 352,
-  "lawyersCount": 1626,
-  "totalRecords": 1978,
+  "lawyersCount": 1627,
+  "totalRecords": 1979,
   "doctorCitiesCount": 109,
-  "lawyerCitiesCount": 284,
-  "totalCitiesCount": 343,
-  "sourcesChecked": 1978,
-  "sourcesReachable": 1978,
+  "lawyerCitiesCount": 285,
+  "totalCitiesCount": 344,
+  "sourcesChecked": 1979,
+  "sourcesReachable": 1979,
   "connectors": {
     "sciSeniorAdvocates": {
       "fetched": 677,
@@ -20,7 +20,9 @@
       "error": "The operation was aborted due to timeout"
     },
     "wikidataLawyers": {
-      "error": "The operation was aborted due to timeout"
+      "fetched": 977,
+      "added": 1,
+      "updated": 975
     }
   },
   "notes": "Multi-source verified directory maintained by scripts/update-directory.mjs"
